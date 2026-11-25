@@ -75,3 +75,12 @@ one ledger covers both routes. Screenshot before and after every generation clic
 ## Known risks
 - Website changes break click paths; keep the API for everything the API can do.
 - OpenCLI issue #672: connecting with several Chrome profiles open can fail; close other profiles.
+
+## Verified click path for Edit models (2026-09-21, The Aldus logo session)
+- Start OpenCLI: launch Windows Chrome `--profile-directory=Default` (the kidquick360 profile has the extension), then `opencli daemon restart`; `profile list` then shows `ets3mbsm — connected`.
+- Make a free scratch project via API: `Image Slideshow with Text Overlays` with your uploaded image as `imageSource`, `render: false`. Open `https://my.blotato.com/video-editor/<id>`.
+- Left rail **Image** → **Generate** tab (role=tab; don't click the big Generate button by mistake) → model dropdown lists `nano-banana/edit`, `nano-banana-2/edit` (30 cr), `nano-banana-pro/edit`, `seedream/v4.5/edit` → **Aspect Ratio** (16:9, 1:1, 9:16, 4:5, 5:4) → **Reference Images → Pick images** opens "Select images (0/14)" from scene images or Upload → prompt textarea → Generate.
+- Result: ~40–60 s, lands as a new timeline clip; the full-size URL is the `<img>` in the panel preview (x<380, y 200–360). 1024×1024 for 1:1. Measured 30 credits for nano-banana-2/edit. It **keeps the reference shape** (logo held exactly).
+- Helper functions: `the aldus/brand/logo-runs/blotato-web-helpers.sh` (`setup`, `gen`, `grab`, `run`).
+- ⚠️ Known issue (2026-09-21, 14:10+): after ~14 good runs, every new edit generation was **charged (30 cr) but stuck on "Generating"** with a red **"Disconnected"** badge, even in a fresh project, and never finished after reloads. 180 credits lost. Run ONE test and confirm it returns before queueing more; if "Disconnected" shows, stop.
+- ✅ **Root causes found (same day):** (1) the Blotato Chrome window was **minimized**, so `document.visibilityState` was `hidden` and results never landed; restore it without focus (PowerShell `ShowWindow(h,4)`; check `ev "document.visibilityState"` = `visible` before every run). (2) Using a **Blotato-generated image (`videogen2-img-*.jpg`) as the reference** returned empty (0-byte) results. Always re-upload the reference yourself (presigned upload as PNG) and pick that. With both fixed, 5 of 6 runs worked; 1 still came back 0 bytes (check `content-length` and rerun if 0).
