@@ -36,7 +36,8 @@ in `.agents/skills/` (Claude sees them through `.claude/skills`, a symlink).
   path and Chrome profile are per-machine and live in `config/machine.json` (git-ignored, example
   committed). Another agent pulls the repo, adds `.env` + `machine.json`, and continues.
 - **Drew's direction: a toolbox of human-in-the-loop skills, not a fixed
-  pipeline.** Each skill has one job, asks lettered questions, takes fixes in
+  pipeline.** Each skill has one job, asks at most one plain question (with its
+  recommended answer, per ~/AGENTS.md), takes fixes in
   plain words, and reads a niche profile + a style profile so it's niche- and
   style-agnostic. Map and build order: `docs/skills-map.md`.
 - **Current focus (2026-09-19): image and video generation only.** Scripts,
